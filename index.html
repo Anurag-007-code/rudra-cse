@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LearnSphere – Generative AI Machine Learning Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/base.css"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+  <link rel="stylesheet" href="css/auth.css"/>
+  <link rel="stylesheet" href="css/forgot-password.css"/>
+  <link rel="stylesheet" href="css/onboarding.css"/>
+  <style>
+    .ls-ai-launcher {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 2200;
+      border: 1px solid var(--gold);
+      background: var(--ink);
+      color: #fff;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22);
+    }
+    .ls-ai-panel {
+      position: fixed;
+      right: 20px;
+      bottom: 72px;
+      z-index: 2200;
+      width: 360px;
+      max-width: calc(100vw - 24px);
+      height: 520px;
+      max-height: calc(100vh - 100px);
+      background: var(--white);
+      border: 1px solid var(--border-d);
+      box-shadow: 0 18px 45px rgba(10, 20, 40, 0.2);
+      display: none;
+      flex-direction: column;
+    }
+    .ls-ai-panel.open { display: flex; }
+    .ls-ai-header {
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ls-ai-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--ink); font-weight: 700; }
+    .ls-ai-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .ls-ai-close {
+      border: 1px solid var(--border);
+      background: var(--off);
+      color: var(--ink);
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+    }
+    .ls-ai-messages {
+      flex: 1;
+      overflow: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: linear-gradient(180deg, #fbfaf8 0%, #ffffff 100%);
+    }
+    .ls-ai-msg {
+      max-width: 90%;
+      font-size: 12px;
+      line-height: 1.55;
+      padding: 10px 11px;
+      white-space: pre-wrap;
+    }
+    .ls-ai-msg.user {
+      align-self: flex-end;
+      background: var(--ink);
+      color: #fff;
+    }
+    .ls-ai-msg.assistant {
+      align-self: flex-start;
+      background: #f6f2ea;
+      color: var(--ink);
+      border: 1px solid #e9dfce;
+    }
+    .ls-ai-quick {
+      border-top: 1px solid var(--border);
+      padding: 10px 12px 8px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: var(--white);
+    }
+    .ls-ai-quick button {
+      font-size: 11px;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      background: var(--off);
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+    .ls-ai-input {
+      border-top: 1px solid var(--border);
+      padding: 10px 12px 12px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      background: var(--white);
+    }
+    .ls-ai-input input {
+      border: 1px solid var(--border-d);
+      padding: 10px;
+      font-size: 12px;
+      outline: none;
+    }
+    .ls-ai-input button {
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #fff;
+      padding: 0 14px;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+    .ls-ai-feedback {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .ls-ai-feedback button {
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-size: 11px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    @media (max-width: 640px) {
+      .ls-ai-panel {
+        left: 12px;
+        right: 12px;
+        bottom: 72px;
+        width: auto;
+      }
+      .ls-ai-launcher {
+        right: 12px;
+        bottom: 12px;
+      }
+    }
+  </style>
+
+</head>
+<body>
+
+<div class="wf-badge">Wireframe · v3</div>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <a class="logo" href="#">Learn<span>Sphere</span></a>
+  <ul class="nav-links">
+
+    <!-- FEATURES -->
+    <li class="nav-item">
+      <a href="#">Features</a>
+      <div class="nav-dropdown">
+        <div class="nav-dropdown-header">Platform Features</div>
+        <ul>
+          <li><span class="dd-bullet">·</span>Adaptive AI Engine that personalizes content difficulty and pacing in real time</li>
+          <li><span class="dd-bullet">·</span>Four learning formats — Text, Code, Visual &amp; Audio — for every single concept</li>
+          <li><span class="dd-bullet">·</span>Live Python code generation tailored to each topic you study</li>
+          <li><span class="dd-bullet">·</span>Animated visual diagrams for backpropagation, gradient descent &amp; more</li>
+          <li><span class="dd-bullet">·</span>AI-narrated audio lessons you can listen to anywhere, anytime</li>
+          <li><span class="dd-bullet">·</span>Contextual AI tutor embedded directly inside every lesson</li>
+          <li><span class="dd-bullet">·</span>Intelligent quizzes with instant AI-generated feedback and explanations</li>
+        </ul>
+      </div>
+    </li>
+
+    <!-- CURRICULUM -->
+    <li class="nav-item">
+      <a href="#">Curriculum</a>
+      <div class="nav-dropdown">
+        <div class="nav-dropdown-header">What You'll Learn</div>
+        <ul>
+          <li><span class="dd-bullet">·</span>50+ ML topics spanning Beginner, Intermediate and Advanced levels</li>
+          <li><span class="dd-bullet">·</span>Python &amp; Mathematics Foundations — NumPy, Pandas, Linear Algebra</li>
+          <li><span class="dd-bullet">·</span>Core algorithms — Regression, Decision Trees, SVMs, Random Forests</li>
+          <li><span class="dd-bullet">·</span>Deep Learning — Neural Networks, CNNs, RNNs &amp; Backpropagation</li>
+          <li><span class="dd-bullet">·</span>Transformer architecture, BERT, GPT, Vision Transformers (ViT)</li>
+          <li><span class="dd-bullet">·</span>Generative Models — VAEs, GANs &amp; Diffusion Models</li>
+          <li><span class="dd-bullet">·</span>MLOps, model deployment, quantization &amp; production ML systems</li>
+        </ul>
+      </div>
+    </li>
+
+    <!-- HOW IT WORKS -->
+    <li class="nav-item">
+      <a href="#">How It Works</a>
+      <div class="nav-dropdown">
+        <div class="nav-dropdown-header">The Process</div>
+        <ul>
+          <li><span class="dd-bullet">·</span>Take a short onboarding quiz to reveal your learning style &amp; background</li>
+          <li><span class="dd-bullet">·</span>Gemini AI builds a fully personalized curriculum sequenced to your goals</li>
+          <li><span class="dd-bullet">·</span>Study every concept in your preferred format — switch at any moment</li>
+          <li><span class="dd-bullet">·</span>Intelligent quizzes track comprehension after every topic</li>
+          <li><span class="dd-bullet">·</span>The AI recalibrates difficulty and pacing based on your quiz performance</li>
+          <li><span class="dd-bullet">·</span>Earn XP, track streaks and climb the weekly leaderboard as you progress</li>
+          <li><span class="dd-bullet">·</span>Ask the contextual AI tutor any question without leaving the lesson</li>
+        </ul>
+      </div>
+    </li>
+
+    <!-- PRICING -->
+    <li class="nav-item">
+      <a href="#">Pricing</a>
+      <div class="nav-dropdown">
+        <div class="nav-dropdown-header">Plans &amp; Pricing</div>
+        <ul>
+          <li><span class="dd-bullet">·</span>Free tier — access beginner curriculum, quizzes &amp; the AI tutor</li>
+          <li><span class="dd-bullet">·</span>Pro plan — full curriculum, all formats, unlimited AI tutor messages</li>
+          <li><span class="dd-bullet">·</span>Team plan — collaborative dashboards, admin controls &amp; progress reports</li>
+          <li><span class="dd-bullet">·</span>All plans include personalized curriculum generation at no extra cost</li>
+          <li><span class="dd-bullet">·</span>No credit card required to get started — begin learning instantly</li>
+          <li><span class="dd-bullet">·</span>Cancel or upgrade anytime with no lock-in contracts</li>
+          <li><span class="dd-bullet">·</span>Student discount available — 50% off Pro with valid academic email</li>
+        </ul>
+      </div>
+    </li>
+
+  </ul>
+  <div class="nav-right">
+    <a class="nav-signin" href="#">Sign In</a>
+    <button class="btn-nav-cta">Get Started</button>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Generative AI · Machine Learning Education</div>
+    <h1 class="hero-h1">Master ML<br/>the Way Your<br/><em>Mind Works</em></h1>
+    <div class="hero-rule"></div>
+    <p class="hero-desc">LearnSphere delivers personalized Machine Learning education through text, code, audio, and visual explanations — adapting continuously to how you learn best.</p>
+    <div class="hero-ctas">
+      <button class="btn-primary">Begin Your Journey</button>
+      <button class="btn-secondary">See the Platform</button>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="platform-card">
+      <div class="platform-card-header">
+        <span class="pdot r"></span><span class="pdot y"></span><span class="pdot g"></span>
+        <div class="platform-card-url">learnsphere.ai / learn / neural-networks</div>
+      </div>
+      <div class="platform-card-body">
+        <div class="pc-topic">Neural Networks</div>
+        <div class="pc-meta">Deep Learning · Advanced · Est. 24 min</div>
+        <div class="pc-tabs">
+          <div class="pc-tab active" onclick="heroTab(this,'ht')">Text</div>
+          <div class="pc-tab" onclick="heroTab(this,'hc')">Code</div>
+          <div class="pc-tab" onclick="heroTab(this,'hv')">Visual</div>
+          <div class="pc-tab" onclick="heroTab(this,'ha')">Audio</div>
+        </div>
+        <div id="ht" class="pc-content"><span class="hl">Neural networks</span> are computing systems loosely inspired by the brain. Each <span class="hl">neuron</span> receives inputs, applies a weight, and passes a signal forward. Stacked in layers, they learn to recognize patterns too complex for traditional algorithms.</div>
+        <div id="hc" class="pc-content" style="display:none"><div class="pc-code">import torch.nn as nn<br>class Net(nn.Module):<br>&nbsp;&nbsp;def __init__(self):<br>&nbsp;&nbsp;&nbsp;&nbsp;super().__init__()<br>&nbsp;&nbsp;&nbsp;&nbsp;self.fc1 = nn.Linear(784,128)<br>&nbsp;&nbsp;&nbsp;&nbsp;self.fc2 = nn.Linear(128,10)</div></div>
+        <div id="hv" class="pc-content" style="display:none;text-align:center;padding-top:28px;"><div style="color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic;">Interactive neuron diagram<br/>renders here</div></div>
+        <div id="ha" class="pc-content" style="display:none;text-align:center;padding-top:28px;">
+          <div style="color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic;">AI-narrated lesson</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px;">6 min 14 sec · 1× speed</div>
+          <div style="margin-top:14px;height:36px;background:var(--off);border:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:12px;">
+            <span style="font-size:14px;cursor:pointer;color:var(--gold);">▶</span>
+            <div style="flex:1;height:2px;background:var(--border);position:relative;"><div style="width:22%;height:100%;background:var(--gold);"></div></div>
+            <span style="font-size:10px;color:var(--muted);">1:22 / 6:14</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modes-list">
+      <div class="mode-chip"><span class="mode-chip-dot"></span>Text Explanations</div>
+      <div class="mode-chip"><span class="mode-chip-dot"></span>Code Generation</div>
+      <div class="mode-chip"><span class="mode-chip-dot"></span>Visual Learning</div>
+      <div class="mode-chip"><span class="mode-chip-dot"></span>Audio Lessons</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TRUST BAR ══ -->
+<div class="trust-bar">
+  <div class="trust-label">Built with</div>
+  <div class="trust-divider"></div>
+  <div class="trust-items">
+    <div class="trust-item">Flask &amp; Python</div>
+    <div class="trust-item">Gemini AI APIs</div>
+    <div class="trust-item">HTML · CSS · JavaScript</div>
+    <div class="trust-item">Machine Learning Models</div>
+  </div>
+</div>
+
+<!-- ══ PROCESS ══ -->
+<section class="section process-bg">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="s-eyebrow">The Method</div>
+      <div class="s-title">Four steps to genuine mastery</div>
+      <div class="s-sub">Every learner is different. LearnSphere's process begins with understanding how you think — and never stops adapting.</div>
+    </div>
+    <div class="process-grid reveal d1">
+      <div class="p-step">
+        <div class="p-num">I</div>
+        <h3>Assess Your Style</h3>
+        <p>A concise onboarding quiz reveals whether you learn best through reading, watching, listening, or hands-on code.</p>
+      </div>
+      <div class="p-step">
+        <div class="p-num">II</div>
+        <h3>AI Builds Your Path</h3>
+        <p>Gemini generates a fully personalized ML curriculum — sequenced to your goals, background, and preferred format.</p>
+      </div>
+      <div class="p-step">
+        <div class="p-num">III</div>
+        <h3>Learn in Your Format</h3>
+        <p>Every concept delivered in all four formats. Switch seamlessly between text, code, visual, and audio at any moment.</p>
+      </div>
+      <div class="p-step">
+        <div class="p-num">IV</div>
+        <h3>Measure &amp; Adapt</h3>
+        <p>Intelligent quizzes track comprehension. The AI recalibrates difficulty and format as your understanding deepens.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FEATURES ══ -->
+<section class="section">
+  <div class="section-inner">
+    <div class="features-header reveal">
+      <div>
+        <div class="s-eyebrow">Platform Capabilities</div>
+        <div class="s-title">Everything you need<br/>to understand ML deeply</div>
+      </div>
+      <div class="s-sub" style="max-width:300px;text-align:right;">Six foundational capabilities, unified in one elegant platform.</div>
+    </div>
+    <div class="features-grid reveal d1">
+      <div class="f-card">
+        <div class="f-tag">Personalization</div>
+        <div class="f-card-accent"></div>
+        <h3>Adaptive AI Engine</h3>
+        <p>Content difficulty, format, and pacing adapt continuously based on your quiz performance and engagement patterns.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-tag">Code Learning</div>
+        <div class="f-card-accent"></div>
+        <h3>Live Code Generation</h3>
+        <p>Executable Python examples generated on the fly for every concept — from linear regression to transformer architectures.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-tag">Visual Learning</div>
+        <div class="f-card-accent"></div>
+        <h3>Dynamic Visual Aids</h3>
+        <p>Animated diagrams make abstract mathematics intuitive. See backpropagation, gradient descent, and attention unfold.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-tag">Audio Format</div>
+        <div class="f-card-accent"></div>
+        <h3>Narrated Lessons</h3>
+        <p>Every concept available as AI-narrated audio. Learn during your commute, at the gym, or wherever focus finds you.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-tag">Assessment</div>
+        <div class="f-card-accent"></div>
+        <h3>Intelligent Quizzes</h3>
+        <p>Concept-level assessments with immediate AI-generated explanations. Mistakes become moments of accelerated understanding.</p>
+      </div>
+      <div class="f-card">
+        <div class="f-tag">AI Tutor</div>
+        <div class="f-card-accent"></div>
+        <h3>Ask Anything</h3>
+        <p>A contextual AI tutor embedded in every lesson. Ask questions about the exact concept you're studying — no context switching.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SHOWCASE ══ -->
+<section class="showcase">
+  <div class="showcase-left reveal">
+    <div class="s-eyebrow">Why LearnSphere</div>
+    <div class="s-title">Learning that actually sticks</div>
+    <div class="s-sub">Traditional ML courses assume everyone learns the same way. LearnSphere assumes the opposite.</div>
+    <div class="showcase-list">
+      <div class="showcase-item">
+        <div class="si-num">01</div>
+        <div class="si-text">
+          <h4>Format-first personalization</h4>
+          <p>You choose the format that clicks — text, code, visual, or audio. The AI honors that preference throughout your curriculum.</p>
+        </div>
+      </div>
+      <div class="showcase-item">
+        <div class="si-num">02</div>
+        <div class="si-text">
+          <h4>Complexity that grows with you</h4>
+          <p>Difficulty scales automatically. No frustrating jumps, no condescending simplification. Just the right challenge, always.</p>
+        </div>
+      </div>
+      <div class="showcase-item">
+        <div class="si-num">03</div>
+        <div class="si-text">
+          <h4>Concepts, not just definitions</h4>
+          <p>LearnSphere teaches the intuition behind algorithms — not just what they do, but why they work the way they do.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="showcase-right reveal d1">
+    <div class="showcase-stat-grid">
+      <div class="sc-stat"><div class="sc-stat-num">4×</div><div class="sc-stat-label">Faster concept retention</div></div>
+      <div class="sc-stat"><div class="sc-stat-num">50+</div><div class="sc-stat-label">ML topics covered</div></div>
+      <div class="sc-stat"><div class="sc-stat-num">4</div><div class="sc-stat-label">Learning formats per concept</div></div>
+      <div class="sc-stat"><div class="sc-stat-num">∞</div><div class="sc-stat-label">Personalization pathways</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CURRICULUM PREVIEW ══ -->
+<section class="section">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="s-eyebrow">Product Preview</div>
+      <div class="s-title">Inside a learning session</div>
+      <div class="s-sub">Here is what mastering "Gradient Descent" looks like on LearnSphere — in your chosen format.</div>
+    </div>
+    <div class="curriculum-grid reveal d1">
+      <div class="curr-sidebar">
+        <div class="curr-sidebar-head">My Curriculum</div>
+        <div class="curr-item done"><span class="curr-dot"></span>Linear Regression</div>
+        <div class="curr-item done"><span class="curr-dot"></span>Cost Functions</div>
+        <div class="curr-item active"><span class="curr-dot"></span>Gradient Descent</div>
+        <div class="curr-item"><span class="curr-dot"></span>Neural Networks</div>
+        <div class="curr-item"><span class="curr-dot"></span>Backpropagation</div>
+        <div class="curr-item"><span class="curr-dot"></span>Decision Trees</div>
+        <div class="curr-item"><span class="curr-dot"></span>Random Forests</div>
+        <div class="curr-item"><span class="curr-dot"></span>CNNs &amp; RNNs</div>
+      </div>
+      <div class="curr-main">
+        <div class="curr-topic">Gradient Descent</div>
+        <div class="curr-meta">Optimization · Intermediate · Est. 18 min · Your format: Text + Code</div>
+        <div class="curr-tab-bar">
+          <button class="curr-tab active" onclick="currTab(this,'cp-text')">Text</button>
+          <button class="curr-tab" onclick="currTab(this,'cp-code')">Code</button>
+          <button class="curr-tab" onclick="currTab(this,'cp-vis')">Visual</button>
+          <button class="curr-tab" onclick="currTab(this,'cp-aud')">Audio</button>
+        </div>
+        <div id="cp-text" class="curr-pane"><span class="hl">Gradient Descent</span> is the optimization algorithm at the heart of machine learning. Imagine you are blindfolded on a hilly landscape, trying to reach the lowest valley. You can only sense the slope beneath your feet. You take a step in the direction that feels most downhill — and repeat. This is exactly what the algorithm does: it calculates the <span class="hl">gradient</span> of the loss function and moves each model parameter in the direction that minimizes error. The size of each step is controlled by the <span class="hl">learning rate</span> — a critical hyperparameter that determines convergence speed and stability.</div>
+        <div id="cp-code" class="curr-pane" style="display:none">AI-generated implementation for your learning profile:
+          <div class="curr-code">
+def gradient_descent(X, y, lr=0.01, epochs=1000):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;w, b = 0.0, 0.0<br>
+&nbsp;&nbsp;&nbsp;&nbsp;n = len(y)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;for epoch in range(epochs):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;y_pred = w * X + b<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;loss = ((y_pred - y) ** 2).mean()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dw = (-2/n) * (X * (y - y_pred)).sum()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;db = (-2/n) * (y - y_pred).sum()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;w -= lr * dw<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;b -= lr * db<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return w, b
+          </div>
+        </div>
+        <div id="cp-vis" class="curr-pane" style="display:none;text-align:center;padding:40px 20px;">
+          <div style="color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:22px;font-style:italic;margin-bottom:10px;">Interactive Loss Surface</div>
+          <div style="font-size:12px;color:var(--muted);">Drag the learning rate slider · Watch the descent path update in real time</div>
+          <div style="margin-top:20px;height:80px;background:var(--off);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--faint);letter-spacing:2px;text-transform:uppercase;">[ Animated SVG Renders Here ]</div>
+        </div>
+        <div id="cp-aud" class="curr-pane" style="display:none;text-align:center;padding:40px 20px;">
+          <div style="color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:22px;font-style:italic;margin-bottom:8px;">Audio Lesson</div>
+          <div style="font-size:12px;color:var(--muted);">4 min 32 sec · AI-narrated · Playback speed: 1×</div>
+          <div style="margin-top:18px;height:48px;background:var(--off);border:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:16px;">
+            <span style="font-size:18px;color:var(--gold);cursor:pointer;">▶</span>
+            <div style="flex:1;height:2px;background:var(--border);"><div style="width:28%;height:100%;background:var(--gold);"></div></div>
+            <span style="font-size:11px;color:var(--muted);">1:16 / 4:32</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TESTIMONIALS ══ -->
+<section class="section testimonials">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center;">
+      <div class="s-eyebrow" style="justify-content:center;">Learner Stories</div>
+      <div class="s-title">What our learners say</div>
+    </div>
+    <div class="t-grid reveal d1">
+      <div class="t-card">
+        <div class="t-quote">Finally a platform that explains backpropagation visually. I'd been stuck on it for months — LearnSphere made it click in one session.</div>
+        <div class="t-author">
+          <div class="t-avatar">A</div>
+          <div><div class="t-name">Arjun Mehta</div><div class="t-role">Data Science Student</div></div>
+        </div>
+      </div>
+      <div class="t-card">
+        <div class="t-quote">The code-first approach is exactly what I needed. Every concept comes with a working Python example I can actually run and experiment with.</div>
+        <div class="t-author">
+          <div class="t-avatar">S</div>
+          <div><div class="t-name">Sara Okafor</div><div class="t-role">Software Engineer</div></div>
+        </div>
+      </div>
+      <div class="t-card">
+        <div class="t-quote">I learn by listening. The audio lessons are genuinely excellent — well-paced, clear, and perfectly timed for my morning commute.</div>
+        <div class="t-author">
+          <div class="t-avatar">R</div>
+          <div><div class="t-name">Ravi Krishnan</div><div class="t-role">ML Researcher</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA ══ -->
+<section class="cta-section">
+  <div class="cta-left reveal">
+    <div class="cta-left-content">
+      <h2>Every feature.<br/>Zero friction.</h2>
+      <p>LearnSphere gives you everything needed to go from ML beginner to confident practitioner — in the format that works for your brain.</p>
+      <div class="cta-features">
+        <div class="cta-feat"><div class="cta-check"></div>Personalized AI curriculum — built for you</div>
+        <div class="cta-feat"><div class="cta-check"></div>Four learning formats for every concept</div>
+        <div class="cta-feat"><div class="cta-check"></div>Intelligent quizzes that adapt to your level</div>
+        <div class="cta-feat"><div class="cta-check"></div>Built with Flask, Python &amp; Gemini AI</div>
+      </div>
+    </div>
+  </div>
+  <div class="cta-right reveal d1">
+    <div class="s-eyebrow">Begin Today</div>
+    <div class="s-title">Your path to ML mastery starts here.</div>
+    <div class="s-sub">Join learners who finally understand machine learning — because it's taught the way their mind works.</div>
+    <button class="btn-primary">Start Learning Free →</button>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-logo">Learn<span>Sphere</span></div>
+  <div class="footer-links">
+    <a href="#">Features</a>
+    <a href="#">Curriculum</a>
+    <a href="#">How It Works</a>
+    <a href="#">Privacy</a>
+  </div>
+  <div class="footer-copy">© 2026 LearnSphere · All rights reserved</div>
+</footer>
+
+<!-- ══ LEVEL SELECTION MODAL ══ -->
+<div class="modal-overlay" id="levelModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-eyebrow">Step 1 of 2</div>
+    <h2 class="modal-title">Where do you begin?</h2>
+    <p class="modal-sub">Select your current knowledge level. LearnSphere will build a curriculum tailored precisely to where you are — and where you want to go.</p>
+    <div class="level-cards">
+      <div class="level-card beginner" onclick="selectLevel(this,'beginner')">
+        <div class="lc-icon">🌱</div>
+        <div class="lc-label">Level 1</div>
+        <div class="lc-title">Beginner</div>
+        <div class="lc-desc">New to ML or programming. We start from the very foundations and build your confidence step by step.</div>
+        <div class="lc-tags">
+          <span class="lc-tag">Python basics</span>
+          <span class="lc-tag">Math intro</span>
+          <span class="lc-tag">Core concepts</span>
+        </div>
+      </div>
+      <div class="level-card intermediate" onclick="selectLevel(this,'intermediate')">
+        <div class="lc-icon">⚡</div>
+        <div class="lc-label">Level 2</div>
+        <div class="lc-title">Intermediate</div>
+        <div class="lc-desc">Comfortable with Python and basics. Ready to tackle real algorithms, model training, and practical ML.</div>
+        <div class="lc-tags">
+          <span class="lc-tag">Algorithms</span>
+          <span class="lc-tag">Model training</span>
+          <span class="lc-tag">Scikit-learn</span>
+        </div>
+      </div>
+      <div class="level-card advanced" onclick="selectLevel(this,'advanced')">
+        <div class="lc-icon">🔬</div>
+        <div class="lc-label">Level 3</div>
+        <div class="lc-title">Advanced</div>
+        <div class="lc-desc">Deep ML knowledge. Focus on research-level topics: transformers, optimization theory, and production systems.</div>
+        <div class="lc-tags">
+          <span class="lc-tag">Deep learning</span>
+          <span class="lc-tag">Transformers</span>
+          <span class="lc-tag">MLOps</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-action">
+      <div class="modal-hint" id="modalHint">Select a level above to continue</div>
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" id="modalContinue" onclick="openPath()" disabled style="opacity:0.4;cursor:not-allowed">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PERSONALIZED PATH SCREEN ══ -->
+<div class="path-screen" id="pathScreen">
+
+  <div class="path-header">
+    <div class="path-logo">Learn<span>Sphere</span></div>
+    <button class="path-close-btn" onclick="closePath()">← Back to Home</button>
+  </div>
+
+  <!-- HERO -->
+  <div class="path-hero" id="pathHero">
+    <div>
+      <div class="path-eyebrow" id="pathEyebrow"></div>
+      <div class="path-hero-title" id="pathTitle"></div>
+      <div class="path-hero-sub" id="pathSub"></div>
+    </div>
+    <div class="path-badge" id="pathBadge">
+      <div class="path-badge-icon" id="badgeIcon"></div>
+      <div class="path-badge-level" id="badgeLevelLabel"></div>
+      <div class="path-badge-name" id="badgeName"></div>
+    </div>
+  </div>
+
+  <!-- CURRICULUM -->
+  <div class="path-content">
+    <div class="path-content-inner">
+      <div class="path-section-title">Your Personalized Curriculum</div>
+      <div class="curriculum-phases" id="curriculumPhases"></div>
+
+      <!-- FORMATS -->
+      <div class="path-section-title" style="margin-top:64px;">Your Learning Formats</div>
+      <div class="path-formats">
+        <div class="path-format">
+          <div class="pf-icon">📖</div>
+          <div class="pf-label">Text</div>
+          <div class="pf-title">Written Explanations</div>
+          <div class="pf-desc">Clear, structured narratives that build intuition concept by concept.</div>
+        </div>
+        <div class="path-format">
+          <div class="pf-icon">💻</div>
+          <div class="pf-label">Code</div>
+          <div class="pf-title">Live Code Examples</div>
+          <div class="pf-desc">Runnable Python snippets generated for every topic you study.</div>
+        </div>
+        <div class="path-format">
+          <div class="pf-icon">🎨</div>
+          <div class="pf-label">Visual</div>
+          <div class="pf-title">Animated Diagrams</div>
+          <div class="pf-desc">Interactive visuals that make abstract mathematics tangible.</div>
+        </div>
+        <div class="path-format">
+          <div class="pf-icon">🎧</div>
+          <div class="pf-label">Audio</div>
+          <div class="pf-title">Narrated Lessons</div>
+          <div class="pf-desc">AI-narrated audio lessons for every concept. Learn anywhere.</div>
+        </div>
+      </div>
+
+      <!-- START BAR -->
+      <div class="path-start-bar">
+        <div class="psb-text">
+          <h3 id="startBarTitle">Your path is ready.</h3>
+          <p id="startBarSub">Begin your first lesson now — no setup required.</p>
+        </div>
+        <button class="btn-start">Begin First Lesson →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     DASHBOARD SCREEN
+══════════════════════════════════════════ -->
+<div class="full-screen" id="dashboardScreen">
+
+<!-- DB NAV -->
+<div class="db-nav">
+  <div class="db-logo">Learn<span>Sphere</span></div>
+  <button class="db-back-btn" onclick="closeDashboard()">← Back to Home</button>
+  <div class="db-nav-right">
+    <div class="db-notif">🔔</div>
+    <div class="db-avatar" id="dbAvatar">A</div>
+  </div>
+</div>
+
+<div class="db-layout">
+
+  <!-- SIDEBAR -->
+  <div class="db-sidebar">
+    <div class="db-profile-card">
+      <div class="db-profile-avatar" id="sidebarAvatar">A</div>
+      <div class="db-profile-name">Alex Johnson</div>
+      <div class="db-profile-level" id="sidebarLevel">Intermediate Learner</div>
+      <div class="db-progress-bar-wrap">
+        <div class="db-progress-bar" id="sidebarProgress" style="width:38%"></div>
+      </div>
+      <div class="db-progress-label">38% complete · 8 of 21 topics</div>
+    </div>
+
+    <div class="db-nav-section">
+      <div class="db-nav-section-label">Main</div>
+      <div class="db-nav-item active" onclick="switchTab('overview',this)"><span class="ni-icon">🏠</span> Dashboard</div>
+      <div class="db-nav-item" onclick="switchTab('curriculum',this)"><span class="ni-icon">📚</span> My Curriculum</div>
+      <div class="db-nav-item" onclick="switchTab('lesson',this)"><span class="ni-icon">▶️</span> Continue Lesson</div>
+      <div class="db-nav-item" onclick="switchTab('activity',this)"><span class="ni-icon">📋</span> Activity Log <span class="ni-badge">3</span></div>
+    </div>
+    <div class="db-nav-section">
+      <div class="db-nav-section-label">Profile</div>
+      <div class="db-nav-item" onclick="switchTab('profile',this)"><span class="ni-icon">👤</span> My Profile</div>
+      <div class="db-nav-item" onclick="switchTab('achievements',this)"><span class="ni-icon">🏆</span> Achievements</div>
+      <div class="db-nav-item" onclick="switchTab('leaderboard',this)"><span class="ni-icon">📊</span> Leaderboard</div>
+    </div>
+    <div class="db-nav-section">
+      <div class="db-nav-section-label">Settings</div>
+      <div class="db-nav-item"><span class="ni-icon">⚙️</span> Preferences</div>
+      <div class="db-nav-item"><span class="ni-icon">🔑</span> Account</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="db-main" id="dbMain">
+
+    <!-- ── OVERVIEW TAB ── -->
+    <div id="tab-overview">
+      <div class="db-greeting">
+        <div class="db-greeting-sub">Good morning, Alex 👋</div>
+        <h1>Your Learning <em>Dashboard</em></h1>
+      </div>
+
+      <!-- STATS -->
+      <div class="db-stats">
+        <div class="db-stat-card">
+          <div class="db-stat-label">Topics Completed</div>
+          <div class="db-stat-value" id="statTopics">8</div>
+          <div class="db-stat-trend up">↑ 2 this week</div>
+        </div>
+        <div class="db-stat-card">
+          <div class="db-stat-label">Study Streak</div>
+          <div class="db-stat-value">🔥 5</div>
+          <div class="db-stat-trend gold">days in a row</div>
+        </div>
+        <div class="db-stat-card">
+          <div class="db-stat-label">XP Earned</div>
+          <div class="db-stat-value">1,240</div>
+          <div class="db-stat-trend up">↑ 180 today</div>
+        </div>
+        <div class="db-stat-card">
+          <div class="db-stat-label">Quiz Accuracy</div>
+          <div class="db-stat-value">84%</div>
+          <div class="db-stat-trend up">↑ 6% vs last week</div>
+        </div>
+      </div>
+
+      <!-- CONTINUE + CURRICULUM -->
+      <div class="db-grid-2">
+        <div>
+          <button class="continue-lesson" onclick="switchTabById('lesson')">
+            <div class="cl-icon">⚡</div>
+            <div>
+              <div class="cl-meta">Continue where you left off</div>
+              <div class="cl-title" id="continueTitle">Gradient Descent</div>
+              <div class="cl-sub">Phase II · 62% complete</div>
+            </div>
+            <div class="cl-arrow">→</div>
+          </button>
+          <div class="db-card">
+            <div class="db-card-title">Weekly Streak <span class="db-card-link">View all</span></div>
+            <div class="db-card-sub">You've studied 5 days this week</div>
+            <div class="streak-row">
+              <div class="streak-day"><div class="streak-day-dot done">✓</div><div class="streak-day-label">Mon</div></div>
+              <div class="streak-day"><div class="streak-day-dot done">✓</div><div class="streak-day-label">Tue</div></div>
+              <div class="streak-day"><div class="streak-day-dot done">✓</div><div class="streak-day-label">Wed</div></div>
+              <div class="streak-day"><div class="streak-day-dot done">✓</div><div class="streak-day-label">Thu</div></div>
+              <div class="streak-day"><div class="streak-day-dot today">●</div><div class="streak-day-label">Fri</div></div>
+              <div class="streak-day"><div class="streak-day-dot" style="color:var(--muted)">–</div><div class="streak-day-label">Sat</div></div>
+              <div class="streak-day"><div class="streak-day-dot" style="color:var(--muted)">–</div><div class="streak-day-label">Sun</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="db-card">
+          <div class="db-card-title">Curriculum Progress <span class="db-card-link" onclick="switchTabById('curriculum')">View all</span></div>
+          <div class="db-card-sub" id="currProgSub">Phase II of IV</div>
+          <div id="currProgList"></div>
+        </div>
+      </div>
+
+      <!-- ACTIVITY + QUICK ACTIONS -->
+      <div class="db-grid-2">
+        <div class="db-card">
+          <div class="db-card-title">Recent Activity <span class="db-card-link" onclick="switchTabById('activity')">See all</span></div>
+          <div class="db-card-sub">Your last 5 interactions</div>
+          <div class="activity-item"><div class="act-icon">✅</div><div class="act-text"><div class="act-title">Completed: Cost Functions</div><div class="act-sub">Quiz scored 92% · Phase I</div></div><div class="act-time">2h ago</div></div>
+          <div class="activity-item"><div class="act-icon">📖</div><div class="act-text"><div class="act-title">Studied: Linear Regression</div><div class="act-sub">Text + Code format · 18 min</div></div><div class="act-time">Yesterday</div></div>
+          <div class="activity-item"><div class="act-icon">🎯</div><div class="act-text"><div class="act-title">Quiz: Overfitting Concepts</div><div class="act-sub">Score: 78% · Needs review</div></div><div class="act-time">2 days ago</div></div>
+          <div class="activity-item"><div class="act-icon">🏆</div><div class="act-text"><div class="act-title">Achievement: First Week</div><div class="act-sub">Studied 7 days in a row</div></div><div class="act-time">3 days ago</div></div>
+          <div class="activity-item"><div class="act-icon">🎧</div><div class="act-text"><div class="act-title">Listened: NumPy Essentials</div><div class="act-sub">Audio lesson · 6 min</div></div><div class="act-time">4 days ago</div></div>
+        </div>
+        <div class="db-card">
+          <div class="db-card-title">Quick Actions</div>
+          <div class="db-card-sub">Jump into what you need</div>
+          <div class="qa-grid">
+            <div class="qa-item" onclick="switchTabById('lesson')"><div class="qa-icon">▶️</div><div><div class="qa-label">Resume Lesson</div><div class="qa-sub">Gradient Descent</div></div></div>
+            <div class="qa-item"><div class="qa-icon">🧠</div><div><div class="qa-label">Take a Quiz</div><div class="qa-sub">Test your knowledge</div></div></div>
+            <div class="qa-item" onclick="switchTabById('curriculum')"><div class="qa-icon">📚</div><div><div class="qa-label">Browse Topics</div><div class="qa-sub">Full curriculum</div></div></div>
+            <div class="qa-item" onclick="switchTabById('achievements')"><div class="qa-icon">🏅</div><div><div class="qa-label">Achievements</div><div class="qa-sub" id="achSub">2 unlocked</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LESSON TAB ── -->
+    <div id="tab-lesson" style="display:none">
+      <div class="db-greeting">
+        <div class="db-greeting-sub">Phase II · Continuing from where you left off</div>
+        <h1 id="lessonTitle">Gradient <em>Descent</em></h1>
+      </div>
+      <div class="db-grid-2" style="margin-bottom:16px;">
+        <div style="display:flex;gap:8px;">
+          <div class="db-stat-card" style="flex:1">
+            <div class="db-stat-label">Progress</div>
+            <div class="db-stat-value">62%</div>
+            <div class="db-stat-sub">of this topic</div>
+          </div>
+          <div class="db-stat-card" style="flex:1">
+            <div class="db-stat-label">Est. Time Left</div>
+            <div class="db-stat-value">7<span style="font-size:16px">min</span></div>
+            <div class="db-stat-sub">to complete</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-start;">
+          <div class="db-card" style="flex:1;padding:14px 16px;">
+            <div class="db-card-sub" style="margin-bottom:8px;">Format</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span id="lt-text" onclick="switchLessonTab('text')" style="font-size:11px;padding:5px 12px;border:1px solid var(--gold);color:var(--gold);cursor:pointer;background:var(--gold-bg)">📖 Text</span>
+              <span id="lt-code" onclick="switchLessonTab('code')" style="font-size:11px;padding:5px 12px;border:1px solid var(--border);color:var(--muted);cursor:pointer;">💻 Code</span>
+              <span id="lt-visual" onclick="switchLessonTab('visual')" style="font-size:11px;padding:5px 12px;border:1px solid var(--border);color:var(--muted);cursor:pointer;">🎨 Visual</span>
+              <span id="lt-audio" onclick="switchLessonTab('audio')" style="font-size:11px;padding:5px 12px;border:1px solid var(--border);color:var(--muted);cursor:pointer;">🎧 Audio</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LESSON CONTENT -->
+      <div class="db-card" style="margin-bottom:16px;">
+        <div id="lesson-text-pane">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--ink);margin-bottom:4px;" id="lessonConceptTitle">Gradient Descent</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:20px;">Optimization · Core Algorithm · <span style="color:var(--gold)">Intermediate</span></div>
+          <div style="font-size:14px;line-height:1.9;color:var(--ink-mid);">
+            <p style="margin-bottom:14px;"><strong style="color:var(--ink)">Gradient Descent</strong> is the optimization algorithm at the heart of machine learning. Imagine you are blindfolded on a hilly landscape, trying to reach the lowest valley. You can only sense the slope beneath your feet — you take a step downhill, then sense again, and repeat. This is exactly the intuition.</p>
+            <p style="margin-bottom:14px;">The algorithm calculates the <strong style="color:var(--ink)">gradient</strong> — the direction of steepest ascent — of the loss function with respect to every model parameter. It then moves parameters in the <em>opposite</em> direction, reducing the loss. The step size is controlled by the <strong style="color:var(--ink)">learning rate</strong> (η).</p>
+            <p>Too large a learning rate and the algorithm overshoots the minimum and diverges. Too small and convergence is painfully slow. Finding the right balance is one of the foundational skills in practical machine learning.</p>
+          </div>
+          <div style="margin-top:20px;padding:16px 20px;background:var(--gold-bg);border-left:2px solid var(--gold);">
+            <div style="font-size:12px;font-weight:600;color:var(--gold);margin-bottom:4px;letter-spacing:0.5px;">KEY FORMULA</div>
+            <div style="font-size:15px;font-family:'Cormorant Garamond',serif;color:var(--ink);">θ = θ − η · ∇J(θ)</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">where θ = parameters, η = learning rate, ∇J = gradient of loss</div>
+          </div>
+        </div>
+        <div id="lesson-code-pane" style="display:none">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">AI-generated Python implementation:</div>
+          <div style="background:#f4f8f4;border:1px solid #d0e8d0;border-left:2px solid var(--gold);padding:20px;font-family:'Courier New',monospace;font-size:13px;color:#1a5e35;line-height:2;">
+def gradient_descent(X, y, lr=0.01, epochs=1000):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;w, b = 0.0, 0.0<br>
+&nbsp;&nbsp;&nbsp;&nbsp;n = len(y)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;losses = []<br>
+&nbsp;&nbsp;&nbsp;&nbsp;for epoch in range(epochs):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;y_pred = w * X + b<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;loss = ((y_pred - y) ** 2).mean()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;losses.append(loss)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dw = (-2/n) * (X * (y - y_pred)).sum()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;db = (-2/n) * (y - y_pred).sum()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;w -= lr * dw<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;b -= lr * db<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if epoch % 100 == 0:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;print(f"Epoch {epoch}: Loss = {loss:.4f}")<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return w, b, losses
+          </div>
+        </div>
+        <div id="lesson-visual-pane" style="display:none;text-align:center;padding:48px 20px;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-style:italic;color:var(--gold);margin-bottom:8px;">Interactive Loss Surface</div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:20px;">Drag the slider below to adjust learning rate and see convergence behavior</div>
+          <canvas id="lossCanvas" width="500" height="160" style="border:1px solid var(--border);background:var(--off);max-width:100%;"></canvas>
+          <div style="margin-top:14px;display:flex;align-items:center;gap:12px;justify-content:center;">
+            <span style="font-size:12px;color:var(--muted);">Learning Rate:</span>
+            <input type="range" min="1" max="10" value="5" id="lrSlider" oninput="drawLoss(this.value)" style="width:160px;">
+            <span style="font-size:12px;color:var(--gold);font-weight:600;" id="lrLabel">0.05</span>
+          </div>
+        </div>
+        <div id="lesson-audio-pane" style="display:none;padding:32px 20px;text-align:center;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-style:italic;color:var(--gold);margin-bottom:6px;">Audio Lesson</div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:24px;">AI-narrated · 4 min 32 sec · Gradient Descent</div>
+          <div style="background:var(--off);border:1px solid var(--border);padding:18px 24px;max-width:380px;margin:0 auto;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <button onclick="toggleAudio(this)" style="width:40px;height:40px;border-radius:50%;background:var(--navy);border:none;color:#fff;font-size:16px;cursor:pointer;flex-shrink:0;">▶</button>
+              <div style="flex:1;">
+                <div id="audioProgress" style="height:3px;background:var(--border);margin-bottom:6px;"><div style="width:22%;height:100%;background:var(--gold);"></div></div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);"><span>1:00</span><span>4:32</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIZ PROMPT -->
+      <div class="db-card" style="display:flex;align-items:center;gap:20px;padding:22px 24px;">
+        <div style="font-size:28px;">🧠</div>
+        <div style="flex:1;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--ink);margin-bottom:4px;">Ready to test your understanding?</div>
+          <div style="font-size:13px;color:var(--muted);">5 questions · Takes about 3 minutes · Instant AI feedback</div>
+        </div>
+        <button class="btn-primary" style="white-space:nowrap;font-size:11px;padding:12px 24px;">Take Quiz →</button>
+      </div>
+    </div>
+
+    <!-- ── CURRICULUM TAB ── -->
+    <div id="tab-curriculum" style="display:none">
+      <div class="db-greeting">
+        <div class="db-greeting-sub">Your personalized ML path</div>
+        <h1>Full <em>Curriculum</em></h1>
+      </div>
+      <div class="db-card">
+        <div id="fullCurriculumList"></div>
+      </div>
+    </div>
+
+    <!-- ── ACTIVITY TAB ── -->
+    <div id="tab-activity" style="display:none">
+      <div class="db-greeting">
+        <div class="db-greeting-sub">Everything you've done so far</div>
+        <h1>Activity <em>Log</em></h1>
+      </div>
+      <div class="db-card">
+        <div class="db-card-title">All Activity</div>
+        <div class="db-card-sub">Sorted by most recent</div>
+        <div class="activity-item"><div class="act-icon">✅</div><div class="act-text"><div class="act-title">Completed: Cost Functions</div><div class="act-sub">Quiz scored 92% · Phase I · Text format</div></div><div class="act-time">2h ago</div></div>
+        <div class="activity-item"><div class="act-icon">📖</div><div class="act-text"><div class="act-title">Studied: Linear Regression</div><div class="act-sub">Text + Code format · 18 min reading</div></div><div class="act-time">Yesterday</div></div>
+        <div class="activity-item"><div class="act-icon">🎯</div><div class="act-text"><div class="act-title">Quiz Attempt: Overfitting</div><div class="act-sub">Score: 78% · 2 incorrect · AI review suggested</div></div><div class="act-time">2 days ago</div></div>
+        <div class="activity-item"><div class="act-icon">🏆</div><div class="act-text"><div class="act-title">Achievement Unlocked: First Week</div><div class="act-sub">Studied 7 days in a row — keep going!</div></div><div class="act-time">3 days ago</div></div>
+        <div class="activity-item"><div class="act-icon">🎧</div><div class="act-text"><div class="act-title">Audio Lesson: NumPy Essentials</div><div class="act-sub">6 min listen · Completed fully</div></div><div class="act-time">4 days ago</div></div>
+        <div class="activity-item"><div class="act-icon">🎨</div><div class="act-text"><div class="act-title">Visual: Matplotlib Basics</div><div class="act-sub">Interactive diagram · 12 min</div></div><div class="act-time">5 days ago</div></div>
+        <div class="activity-item"><div class="act-icon">💻</div><div class="act-text"><div class="act-title">Code Lab: Python Basics</div><div class="act-sub">Ran 14 code snippets · All passed</div></div><div class="act-time">6 days ago</div></div>
+      </div>
+    </div>
+
+    <!-- ── PROFILE TAB ── -->
+    <div id="tab-profile" style="display:none">
+      <div class="db-greeting">
+        <div class="db-greeting-sub">Your LearnSphere identity</div>
+        <h1>My <em>Profile</em></h1>
+      </div>
+      <div class="db-grid-2">
+        <div class="db-card">
+          <div style="text-align:center;padding:20px 0 24px;">
+            <div style="width:80px;height:80px;border-radius:50%;background:var(--navy);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:700;color:var(--gold);">A</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:var(--ink);margin-bottom:4px;">Alex Johnson</div>
+            <div style="font-size:12px;color:var(--muted);"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="147578716c3a7e7b7c7a677b7a547179757d783a777b79">[email&#160;protected]</a></div>
+            <div style="display:inline-block;margin-top:12px;padding:5px 14px;border:1px solid var(--gold);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;" id="profileLevelBadge" style="color:var(--gold);">Intermediate Learner</div>
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:18px;display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--muted);">Learning Style</span><span style="color:var(--ink);font-weight:500;">Text & Code</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--muted);">Member Since</span><span style="color:var(--ink);font-weight:500;">February 2026</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--muted);">Total Study Time</span><span style="color:var(--ink);font-weight:500;">6h 42min</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--muted);">XP Points</span><span style="color:var(--gold);font-weight:600;">1,240 XP</span></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="db-card">
+            <div class="db-card-title">Learning Stats</div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px;"><span>Topics Completed</span><span>8 / 21</span></div><div style="height:4px;background:var(--border);"><div style="width:38%;height:100%;background:var(--gold);"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px;"><span>Quiz Average</span><span>84%</span></div><div style="height:4px;background:var(--border);"><div style="width:84%;height:100%;background:#2d7a4a;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px;"><span>Current Streak</span><span>5 days</span></div><div style="height:4px;background:var(--border);"><div style="width:71%;height:100%;background:var(--navy);"></div></div></div>
+            </div>
+          </div>
+          <div class="db-card">
+            <div class="db-card-title">Recent Achievements</div>
+            <div class="badge-row" style="margin-top:12px;">
+              <div class="ach-badge"><div class="ach-badge-icon">🔥</div><div class="ach-badge-name">7-Day Streak</div></div>
+              <div class="ach-badge"><div class="ach-badge-icon">⚡</div><div class="ach-badge-name">First Topic</div></div>
+              <div class="ach-badge locked-badge"><div class="ach-badge-icon">🏆</div><div class="ach-badge-name">Half Way</div></div>
+              <div class="ach-badge locked-badge"><div class="ach-badge-icon">🎓</div><div class="ach-badge-name">Graduate</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ACHIEVEMENTS TAB ── -->
+    <div id="tab-achievements" style="display:none">
+      <div class="db-greeting">
+        <div class="db-greeting-sub">Your milestones and rewards</div>
+        <h1>My <em>Achievements</em></h1>
+      </div>
+      <div class="db-grid-2">
+        <div class="db-card">
+          <div class="db-card-title">Unlocked</div>
+          <div class="db-card-sub">2 achievements earned</div>
+          <div class="badge-row" style="margin-top:8px;">
+            <div class="ach-badge"><div class="ach-badge-icon">🔥</div><div class="ach-badge-name">7-Day Streak</div></div>
+            <div class="ach-badge"><div class="ach-badge-icon">⚡</div><div class="ach-badge-name">First Topic Done</div></div>
+          </div>
+        </div>
+        <div class="db-card">
+          <div class="db-card-title">Locked</div>
+          <div class="db-card-sub">Complete more topics to unlock</div>
+          <div class="badge-row" style="margin-top:8px;">
+            <div class="ach-badge locked-badge"><div class="ach-badge-icon">🏆</div><div class="ach-badge-name">Halfway There</div></div>
+            <div class="ach-badge locked-badge"><div class="ach-badge-icon">🎓</div><div class="ach-badge-name">Curriculum Complete</div></div>
+            <div class="ach-badge locked-badge"><div class="ach-badge-icon">🧠</div><div class="ach-badge-name">Quiz Master</div></div>
+            <div class="ach-badge locked-badge"><div class="ach-badge-icon">💻</div><div class="ach-badge-name">Code Champion</div></div>
+            <div class="ach-badge locked-badge"><div class="ach-badge-icon">🎧</div><div class="ach-badge-name">Audio Ace</div></div>
+            <div class="ach-badge locked-badge"><div class="ach-badge-icon">🌟</div><div class="ach-badge-name">Top Learner</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LEADERBOARD TAB ── -->
+    <div id="tab-leaderboard" style="display:none">
+      <div class="db-greeting">
+        <div class="db-greeting-sub">This week's top learners</div>
+        <h1>Global <em>Leaderboard</em></h1>
+      </div>
+      <div class="db-grid-2">
+        <div class="db-card">
+          <div class="db-card-title">Weekly Rankings</div>
+          <div class="db-card-sub">Ranked by XP earned this week</div>
+          <div class="lb-item"><div class="lb-rank gold-rank">1</div><div class="lb-av" style="background:var(--gold);color:var(--navy);">P</div><div class="lb-name">Priya S.</div><div class="lb-xp">2,480 XP</div></div>
+          <div class="lb-item"><div class="lb-rank">2</div><div class="lb-av">R</div><div class="lb-name">Rahul M.</div><div class="lb-xp">2,100 XP</div></div>
+          <div class="lb-item"><div class="lb-rank">3</div><div class="lb-av">S</div><div class="lb-name">Sara K.</div><div class="lb-xp">1,950 XP</div></div>
+          <div class="lb-item" style="background:var(--gold-bg);border-left:2px solid var(--gold);padding-left:6px;"><div class="lb-rank" style="color:var(--gold)">4</div><div class="lb-av" style="background:var(--navy);color:var(--gold);">A</div><div class="lb-name" style="font-weight:500">Alex J. <span class="lb-you">You</span></div><div class="lb-xp">1,240 XP</div></div>
+          <div class="lb-item"><div class="lb-rank">5</div><div class="lb-av">T</div><div class="lb-name">Tom L.</div><div class="lb-xp">980 XP</div></div>
+          <div class="lb-item"><div class="lb-rank">6</div><div class="lb-av">A</div><div class="lb-name">Aisha O.</div><div class="lb-xp">860 XP</div></div>
+          <div class="lb-item"><div class="lb-rank">7</div><div class="lb-av">D</div><div class="lb-name">Dev P.</div><div class="lb-xp">740 XP</div></div>
+          <div class="lb-item"><div class="lb-rank">8</div><div class="lb-av">L</div><div class="lb-name">Lisa W.</div><div class="lb-xp">620 XP</div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="db-card">
+            <div class="db-card-title">Your Rank</div>
+            <div style="text-align:center;padding:16px 0;">
+              <div style="font-family:'Cormorant Garamond',serif;font-size:56px;font-weight:700;font-style:italic;color:var(--gold);line-height:1;">#4</div>
+              <div style="font-size:13px;color:var(--muted);margin-top:4px;">Out of 1,240 learners this week</div>
+              <div style="font-size:13px;color:var(--ink);margin-top:8px;">260 XP away from <strong>#3</strong></div>
+            </div>
+          </div>
+          <div class="db-card">
+            <div class="db-card-title">Your XP This Week</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:40px;font-style:italic;font-weight:700;color:var(--gold);margin:12px 0 6px;">1,240</div>
+            <div style="font-size:12px;color:var(--muted);">↑ 180 XP earned today · Keep going!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end db-main -->
+</div><!-- end db-layout -->
+</div><!-- end dashboardScreen -->
+
+<!-- ══════════════════════════════════════════
+     AUTH MODAL  (Sign In / Sign Up)
+══════════════════════════════════════════ -->
+<div class="modal-overlay" id="authModal" style="z-index:2000;">
+
+  <div class="auth-box">
+    <!-- TOP BAR -->
+    <div class="auth-top-bar">
+      <div class="auth-logo">Learn<span>Sphere</span></div>
+      <div class="auth-tabs">
+        <div class="auth-tab active" data-mode="signin" onclick="switchAuthMode('signin')">Sign In</div>
+        <div class="auth-tab" data-mode="signup" onclick="switchAuthMode('signup')">Sign Up</div>
+      </div>
+      <button class="auth-close" onclick="closeAuth()">✕</button>
+    </div>
+
+    <!-- BODY -->
+    <div class="auth-body">
+      <!-- SUCCESS MESSAGE (hidden by default) -->
+      <div class="auth-success" id="authSuccess">
+        <div class="auth-success-icon">🎓</div>
+        <div class="auth-success-title">You're in!</div>
+        <div class="auth-success-sub">Welcome to LearnSphere. Your personalized ML journey begins now.</div>
+        <button class="btn-primary" style="width:100%;font-size:12px;padding:14px;" onclick="closeAuth();openModal();">Choose Your Level →</button>
+      </div>
+
+      <!-- FORM -->
+      <div id="authFormWrap">
+        <div class="auth-eyebrow">LearnSphere Account</div>
+        <div class="auth-title" id="authTitle">Welcome back</div>
+        <div class="auth-subtitle" id="authSubtitle">Sign in to continue your learning journey.</div>
+
+        <div class="auth-form">
+          <!-- NAME ROW (sign up only) -->
+          <div class="auth-row" id="authNameRow" style="display:none;">
+            <div class="auth-field">
+              <label class="auth-label">First Name</label>
+              <input class="auth-input" type="text" placeholder="Alex" id="authFirstName"/>
+            </div>
+            <div class="auth-field">
+              <label class="auth-label">Last Name</label>
+              <input class="auth-input" type="text" placeholder="Johnson" id="authLastName"/>
+            </div>
+          </div>
+
+          <!-- EMAIL -->
+          <div class="auth-field">
+            <label class="auth-label">Email Address</label>
+            <input class="auth-input" type="email" placeholder="you@example.com" id="authEmail"/>
+          </div>
+
+          <!-- PASSWORD -->
+          <div class="auth-field">
+            <label class="auth-label">Password</label>
+            <input class="auth-input" type="password" placeholder="••••••••" id="authPassword"/>
+          </div>
+
+          <!-- FORGOT (sign in only) -->
+          <div id="authForgot" style="text-align:right;margin-top:-6px;">
+            <a class="auth-forgot" href="#">Forgot your password?</a>
+          </div>
+
+          <!-- SUBMIT -->
+          <button class="auth-submit" id="authSubmitBtn" onclick="handleAuthSubmit()">Sign In →</button>
+
+          <!-- DIVIDER -->
+          <div class="auth-divider" id="authDivider">or continue with</div>
+
+          <!-- SOCIAL -->
+          <div class="auth-socials">
+            <button class="auth-social-btn"><span class="auth-social-icon">🌐</span> Google</button>
+            <button class="auth-social-btn"><span class="auth-social-icon">🐙</span> GitHub</button>
+          </div>
+        </div>
+
+        <!-- SWITCH MODE -->
+        <div class="auth-switch" id="authSwitchText">
+          New to LearnSphere? <span class="auth-switch-link" onclick="switchAuthMode('signup')">Create an account</span>
+        </div>
+        <div class="auth-terms">
+          By continuing, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FORGOT PASSWORD MODAL
+══════════════════════════════════════════ -->
+<div class="modal-overlay" id="forgotModal" style="z-index:2100;">
+
+  <div class="forgot-box">
+    <div class="forgot-top">
+      <div class="forgot-logo">Learn<span>Sphere</span></div>
+      <button class="forgot-close" onclick="closeForgot()">✕</button>
+    </div>
+    <div class="forgot-body">
+
+      <!-- STEP 1: Enter email -->
+      <div class="forgot-step active" id="fp-step1">
+        <div class="forgot-icon">🔑</div>
+        <div class="forgot-title">Reset your password</div>
+        <div class="forgot-sub">Enter the email address associated with your account and we'll send you a 6-digit verification code.</div>
+        <div class="forgot-field">
+          <label class="forgot-label">Email Address</label>
+          <input class="forgot-input" type="email" id="fpEmail" placeholder="you@example.com"/>
+        </div>
+        <button class="forgot-btn" onclick="fpGoStep2()">Send Verification Code →</button>
+        <div class="forgot-back">Remember your password? <span onclick="closeForgot();openSignIn('signin')">Sign in</span></div>
+      </div>
+
+      <!-- STEP 2: OTP verification -->
+      <div class="forgot-step" id="fp-step2">
+        <div class="forgot-icon">📬</div>
+        <div class="forgot-title">Check your email</div>
+        <div class="forgot-sub">We sent a 6-digit code to <strong id="fpEmailDisplay"></strong>. Enter it below to continue.</div>
+        <div class="otp-row">
+          <input class="otp-input" maxlength="1" id="otp1" oninput="otpMove(this,'otp2')"/>
+          <input class="otp-input" maxlength="1" id="otp2" oninput="otpMove(this,'otp3')"/>
+          <input class="otp-input" maxlength="1" id="otp3" oninput="otpMove(this,'otp4')"/>
+          <input class="otp-input" maxlength="1" id="otp4" oninput="otpMove(this,'otp5')"/>
+          <input class="otp-input" maxlength="1" id="otp5" oninput="otpMove(this,'otp6')"/>
+          <input class="otp-input" maxlength="1" id="otp6" oninput="otpMove(this,null)"/>
+        </div>
+        <div class="otp-resend">Didn't receive it? <span onclick="fpGoStep2()">Resend code</span></div>
+        <button class="forgot-btn" onclick="fpGoStep3()">Verify Code →</button>
+        <div class="forgot-back"><span onclick="fpGoStep1()">← Back</span></div>
+      </div>
+
+      <!-- STEP 3: New password -->
+      <div class="forgot-step" id="fp-step3">
+        <div class="forgot-icon">🔒</div>
+        <div class="forgot-title">Create new password</div>
+        <div class="forgot-sub">Your identity has been verified. Choose a strong new password for your account.</div>
+        <div class="forgot-field">
+          <label class="forgot-label">New Password</label>
+          <input class="forgot-input" type="password" id="fpNewPwd" placeholder="Min. 8 characters" oninput="checkPwdStrength(this.value)"/>
+          <div class="pwd-strength">
+            <div class="pwd-strength-bar">
+              <div class="pwd-bar-seg" id="ps1"></div>
+              <div class="pwd-bar-seg" id="ps2"></div>
+              <div class="pwd-bar-seg" id="ps3"></div>
+              <div class="pwd-bar-seg" id="ps4"></div>
+            </div>
+            <div class="pwd-strength-label" id="pwdLabel">Enter a password</div>
+          </div>
+        </div>
+        <div class="forgot-field">
+          <label class="forgot-label">Confirm Password</label>
+          <input class="forgot-input" type="password" id="fpConfirmPwd" placeholder="Repeat your password"/>
+        </div>
+        <button class="forgot-btn" onclick="fpGoStep4()">Update Password →</button>
+      </div>
+
+      <!-- STEP 4: Success -->
+      <div class="forgot-step" id="fp-step4" style="text-align:center;padding:10px 0;">
+        <div style="font-size:56px;margin-bottom:20px;">✅</div>
+        <div class="forgot-title">Password updated!</div>
+        <div class="forgot-sub">Your password has been reset successfully. You can now sign in with your new password.</div>
+        <button class="forgot-btn" onclick="closeForgot();openSignIn('signin')">Back to Sign In →</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ONBOARDING STYLE QUIZ
+══════════════════════════════════════════ -->
+<div class="full-screen" id="onboardingScreen" style="background:var(--white);z-index:1500;">
+
+  <!-- NAV -->
+  <div class="ob-nav">
+    <div class="ob-logo">Learn<span>Sphere</span></div>
+    <button class="ob-skip" onclick="skipOnboarding()">Skip for now →</button>
+  </div>
+  <div class="ob-progress-wrap">
+    <div class="ob-progress-fill" id="obProgressFill" style="width:16.6%"></div>
+  </div>
+
+  <div class="ob-body">
+
+    <!-- ── Q1: Background ── -->
+    <div class="ob-step active" id="ob-q1">
+      <div class="ob-step-tag">Question 1 of 6 · Background</div>
+      <div class="ob-q">What's your <em>current background</em> in Machine Learning?</div>
+      <div class="ob-sub">Be honest — there's no wrong answer. This helps us set the right starting point for you.</div>
+      <div class="ob-options">
+        <div class="ob-option" onclick="obSelect(this,'q1')">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">🌱</div>
+          <div class="ob-opt-title">Complete Beginner</div>
+          <div class="ob-opt-desc">I'm new to ML and possibly to programming too.</div>
+        </div>
+        <div class="ob-option" onclick="obSelect(this,'q1')">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">📘</div>
+          <div class="ob-opt-title">Some Exposure</div>
+          <div class="ob-opt-desc">I've read about ML or done a short course but haven't gone deep.</div>
+        </div>
+        <div class="ob-option" onclick="obSelect(this,'q1')">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">⚡</div>
+          <div class="ob-opt-title">Comfortable with Basics</div>
+          <div class="ob-opt-desc">I know regression, classification, and can write Python code.</div>
+        </div>
+        <div class="ob-option" onclick="obSelect(this,'q1')">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">🔬</div>
+          <div class="ob-opt-title">Advanced Practitioner</div>
+          <div class="ob-opt-desc">I've trained neural networks and understand backprop, optimizers, etc.</div>
+        </div>
+      </div>
+      <div class="ob-nav-btns">
+        <button class="ob-next" onclick="obNext(2)">Continue →</button>
+        <span class="ob-step-counter">1 / 6</span>
+      </div>
+    </div>
+
+    <!-- ── Q2: Learning Style ── -->
+    <div class="ob-step" id="ob-q2">
+      <div class="ob-step-tag">Question 2 of 6 · Learning Style</div>
+      <div class="ob-q">How do you <em>best absorb</em> new information?</div>
+      <div class="ob-sub">Your primary learning style will determine how LearnSphere presents every concept to you.</div>
+      <div class="ob-options">
+        <div class="ob-option" onclick="obSelect(this,'q2')">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">📖</div>
+          <div class="ob-opt-title">Reading & Writing</div>
+          <div class="ob-opt-desc">I learn best by reading clear, structured explanations I can re-read.</div>
+        </div>
+        <div class="ob-option" onclick="obSelect(this,'q2')">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">💻</div>
+          <div class="ob-opt-title">Hands-on Code</div>
+          <div class="ob-opt-desc">I understand things by writing and running code myself.</div>
+        </div>
+        <div class="ob-option" onclick="obSelect(this,'q2')">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">🎨</div>
+          <div class="ob-opt-title">Visual & Diagrams</div>
+          <div class="ob-opt-desc">Charts, animations, and visual representations make things click for me.</div>
+        </div>
+        <div class="ob-option" onclick="obSelect(this,'q2')">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">🎧</div>
+          <div class="ob-opt-title">Listening & Audio</div>
+          <div class="ob-opt-desc">I absorb information best by listening — podcasts, lectures, narration.</div>
+        </div>
+      </div>
+      <div class="ob-nav-btns">
+        <button class="ob-back" onclick="obBack(1)">← Back</button>
+        <button class="ob-next" onclick="obNext(3)">Continue →</button>
+        <span class="ob-step-counter">2 / 6</span>
+      </div>
+    </div>
+
+    <!-- ── Q3: Goal ── -->
+    <div class="ob-step" id="ob-q3">
+      <div class="ob-step-tag">Question 3 of 6 · Your Goal</div>
+      <div class="ob-q">What's your <em>primary goal</em> with Machine Learning?</div>
+      <div class="ob-sub">This shapes the focus and emphasis of your curriculum.</div>
+      <div class="ob-options">
+        <div class="ob-option" onclick="obSelect(this,'q3')">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">💼</div>
+          <div class="ob-opt-title">Career Transition</div>
+          <div class="ob-opt-desc">I want to become a data scientist or ML engineer professionally.</div>
+        </div>
+        <div class="ob-option" onclick="obSelect(this,'q3')">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">🎓</div>
+          <div class="ob-opt-title">Academic Study</div>
+          <div class="ob-opt-desc">I'm studying ML as part of a course or degree programme.</div>
+        </div>
+        <div class="ob-option" onclick="obSelect(this,'q3')">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">🚀</div>
+          <div class="ob-opt-title">Build Projects</div>
+          <div class="ob-opt-desc">I want to build real-world ML applications and side projects.</div>
+        </div>
+        <div class="ob-option" onclick="obSelect(this,'q3')">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">🧠</div>
+          <div class="ob-opt-title">Personal Curiosity</div>
+          <div class="ob-opt-desc">I'm fascinated by AI and want to deeply understand how it works.</div>
+        </div>
+      </div>
+      <div class="ob-nav-btns">
+        <button class="ob-back" onclick="obBack(2)">← Back</button>
+        <button class="ob-next" onclick="obNext(4)">Continue →</button>
+        <span class="ob-step-counter">3 / 6</span>
+      </div>
+    </div>
+
+    <!-- ── Q4: Daily time ── -->
+    <div class="ob-step" id="ob-q4">
+      <div class="ob-step-tag">Question 4 of 6 · Time Commitment</div>
+      <div class="ob-q">How much time can you <em>dedicate daily</em> to learning?</div>
+      <div class="ob-sub">We'll pace your curriculum to fit your schedule — no pressure, no rush.</div>
+      <div class="ob-slider-wrap">
+        <div class="ob-slider-labels">
+          <span>15 min</span>
+          <span>30 min</span>
+          <span>1 hour</span>
+          <span>2 hours</span>
+          <span>3+ hours</span>
+        </div>
+        <input type="range" class="ob-slider" min="1" max="5" value="2" id="timeSlider" oninput="updateTimeLabel(this.value)"/>
+        <div class="ob-slider-value" id="timeLabel">30 minutes / day</div>
+      </div>
+      <div class="ob-nav-btns">
+        <button class="ob-back" onclick="obBack(3)">← Back</button>
+        <button class="ob-next" onclick="obNext(5)">Continue →</button>
+        <span class="ob-step-counter">4 / 6</span>
+      </div>
+    </div>
+
+    <!-- ── Q5: Topics interested in ── -->
+    <div class="ob-step" id="ob-q5">
+      <div class="ob-step-tag">Question 5 of 6 · Interests</div>
+      <div class="ob-q">Which ML topics <em>excite you most?</em></div>
+      <div class="ob-sub">Select all that apply. We'll weight your curriculum toward these areas.</div>
+      <div class="ob-multi-note">You can select multiple options</div>
+      <div class="ob-options">
+        <div class="ob-option" onclick="obMultiSelect(this)">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">🌐</div>
+          <div class="ob-opt-title">Deep Learning & NNs</div>
+          <div class="ob-opt-desc">Neural networks, backprop, CNNs, RNNs, Transformers.</div>
+        </div>
+        <div class="ob-option" onclick="obMultiSelect(this)">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">📊</div>
+          <div class="ob-opt-title">Classical ML Algorithms</div>
+          <div class="ob-opt-desc">Regression, trees, SVMs, ensembles, clustering.</div>
+        </div>
+        <div class="ob-option" onclick="obMultiSelect(this)">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">💬</div>
+          <div class="ob-opt-title">NLP & Language Models</div>
+          <div class="ob-opt-desc">Text processing, embeddings, LLMs, generative AI.</div>
+        </div>
+        <div class="ob-option" onclick="obMultiSelect(this)">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">👁️</div>
+          <div class="ob-opt-title">Computer Vision</div>
+          <div class="ob-opt-desc">Image classification, object detection, segmentation.</div>
+        </div>
+        <div class="ob-option" onclick="obMultiSelect(this)">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">🎮</div>
+          <div class="ob-opt-title">Reinforcement Learning</div>
+          <div class="ob-opt-desc">Agents, rewards, policies, Q-learning, PPO.</div>
+        </div>
+        <div class="ob-option" onclick="obMultiSelect(this)">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">🏭</div>
+          <div class="ob-opt-title">MLOps & Production</div>
+          <div class="ob-opt-desc">Deploying, monitoring, scaling ML systems in the real world.</div>
+        </div>
+      </div>
+      <div class="ob-nav-btns">
+        <button class="ob-back" onclick="obBack(4)">← Back</button>
+        <button class="ob-next" onclick="obNext(6)">Continue →</button>
+        <span class="ob-step-counter">5 / 6</span>
+      </div>
+    </div>
+
+    <!-- ── Q6: Challenge preference ── -->
+    <div class="ob-step" id="ob-q6">
+      <div class="ob-step-tag">Question 6 of 6 · Pace</div>
+      <div class="ob-q">How do you prefer to be <em>challenged?</em></div>
+      <div class="ob-sub">This sets the default difficulty curve of your quizzes and exercises.</div>
+      <div class="ob-options">
+        <div class="ob-option" onclick="obSelect(this,'q6')">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">🐢</div>
+          <div class="ob-opt-title">Gentle & Gradual</div>
+          <div class="ob-opt-desc">Build confidence slowly. Revisit concepts until they're solid before moving on.</div>
+        </div>
+        <div class="ob-option" onclick="obSelect(this,'q6')">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">⚖️</div>
+          <div class="ob-opt-title">Balanced Progression</div>
+          <div class="ob-opt-desc">Steady challenge that stretches me without overwhelming me.</div>
+        </div>
+        <div class="ob-option" onclick="obSelect(this,'q6')">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">🚀</div>
+          <div class="ob-opt-title">Fast & Intensive</div>
+          <div class="ob-opt-desc">Push me hard. I want to move fast and learn as much as possible.</div>
+        </div>
+        <div class="ob-option" onclick="obSelect(this,'q6')">
+          <div class="ob-opt-check">✓</div>
+          <div class="ob-opt-icon">🤖</div>
+          <div class="ob-opt-title">Let AI Decide</div>
+          <div class="ob-opt-desc">LearnSphere automatically calibrates difficulty based on my performance.</div>
+        </div>
+      </div>
+      <div class="ob-nav-btns">
+        <button class="ob-back" onclick="obBack(5)">← Back</button>
+        <button class="ob-next" onclick="obShowResult()">Build My Curriculum →</button>
+        <span class="ob-step-counter">6 / 6</span>
+      </div>
+    </div>
+
+    <!-- ── RESULT ── -->
+    <div class="ob-step" id="ob-result">
+      <div class="ob-result">
+        <div class="ob-result-icon">🎓</div>
+        <div class="ob-result-title">Your <em>personalized path</em><br/>is ready.</div>
+        <div class="ob-result-sub">LearnSphere has analyzed your responses and built a curriculum uniquely tailored to how you think, learn, and what you want to achieve.</div>
+        <div class="ob-result-cards" id="obResultCards"></div>
+        <button class="ob-next" style="width:100%;padding:16px;font-size:12px;" onclick="obFinish()">Start Learning Now →</button>
+        <div style="margin-top:14px;font-size:12px;color:var(--muted);cursor:pointer;" onclick="obBack(6)">← Redo quiz</div>
+      </div>
+    </div>
+
+</div><!-- ob-body -->
+</div>
+
+  <button class="ls-ai-launcher" id="lsAiLauncher" type="button">AI Assistant</button>
+  <section class="ls-ai-panel" id="lsAiPanel" aria-label="LearnSphere AI Assistant">
+    <div class="ls-ai-header">
+      <div>
+        <div class="ls-ai-title">Official Assistant</div>
+        <div class="ls-ai-sub">LearnSphere website support</div>
+      </div>
+      <button class="ls-ai-close" id="lsAiClose" type="button">X</button>
+    </div>
+    <div class="ls-ai-messages" id="lsAiMessages"></div>
+    <div class="ls-ai-quick">
+      <button type="button" data-ai-q="Help me navigate the platform">Navigation</button>
+      <button type="button" data-ai-q="Explain LearnSphere features">Features</button>
+      <button type="button" data-ai-q="I need help troubleshooting login">Troubleshoot</button>
+      <button type="button" data-ai-q="Recommend what to do next for me">Recommendations</button>
+    </div>
+    <form class="ls-ai-input" id="lsAiForm">
+      <input id="lsAiInput" type="text" maxlength="450" placeholder="Ask about LearnSphere..." />
+      <button type="submit">Send</button>
+    </form>
+  </section>
+
+  <script src="js/tabs.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/onboarding.js"></script>
+  <script>
+    (function () {
+      const ENDING = "Is there anything else I can help you with today?";
+
+      const launcher = document.getElementById("lsAiLauncher");
+      const panel = document.getElementById("lsAiPanel");
+      const closeBtn = document.getElementById("lsAiClose");
+      const messagesEl = document.getElementById("lsAiMessages");
+      const form = document.getElementById("lsAiForm");
+      const input = document.getElementById("lsAiInput");
+      const quickBtns = panel.querySelectorAll("[data-ai-q]");
+      const history = [];
+      let waiting = false;
+
+      function esc(str) {
+        return (str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function ensureEnding(text) {
+        const out = (text || "").trim();
+        return out.endsWith(ENDING) ? out : out + "\n\n" + ENDING;
+      }
+
+      function appendMessage(role, text, withFeedback) {
+        const msg = document.createElement("div");
+        msg.className = "ls-ai-msg " + role;
+        msg.innerHTML = esc(text);
+        messagesEl.appendChild(msg);
+
+        if (role === "assistant" && withFeedback) {
+          const fb = document.createElement("div");
+          fb.className = "ls-ai-feedback";
+          fb.innerHTML = '<span>Was this helpful?</span><button type="button" data-fb="up">Yes</button><button type="button" data-fb="down">No</button>';
+          fb.addEventListener("click", function (e) {
+            const btn = e.target.closest("button[data-fb]");
+            if (!btn) return;
+            const feedbackKey = "ls_ai_feedback_count";
+            const count = Number(localStorage.getItem(feedbackKey) || "0") + 1;
+            localStorage.setItem(feedbackKey, String(count));
+            fb.innerHTML = "<span>Thanks for the feedback.</span>";
+          });
+          messagesEl.appendChild(fb);
+        }
+
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      function localReply(userText) {
+        const text = (userText || "").trim();
+        if (!text) {
+          return "Ask me any ML or LearnSphere question and I will help with practical steps.\n\n" + ENDING;
+        }
+        return [
+          "Live AI is temporarily unavailable.",
+          "I can still help you continue this topic: " + text,
+          "- Open Curriculum and select a topic.",
+          "- Use Text, Code, Visual, or Audio tabs for the same concept.",
+          "- Ask for a simpler or deeper explanation.",
+          "",
+          ENDING
+        ].join("\n");
+      }
+
+      async function getAssistantReply(userText) {
+        try {
+          let resp = await fetch("/api/chat", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: userText,
+              history: history.slice(-8)
+            })
+          });
+          if (!resp.ok && resp.status === 401) {
+            resp = await fetch("/api/chat/public", {
+              method: "POST",
+              credentials: "include",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                message: userText,
+                history: history.slice(-8)
+              })
+            });
+          }
+          if (!resp.ok) return localReply(userText);
+          const data = await resp.json();
+          if (!data || !data.ok || !data.answer) {
+            return localReply(userText);
+          }
+          return ensureEnding(data.answer);
+        } catch (e) {
+          return localReply(userText);
+        }
+      }
+
+      function toggle(open) {
+        panel.classList[open ? "add" : "remove"]("open");
+      }
+
+      launcher.addEventListener("click", function () {
+        const open = !panel.classList.contains("open");
+        toggle(open);
+      });
+      closeBtn.addEventListener("click", function () { toggle(false); });
+
+      quickBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          input.value = btn.getAttribute("data-ai-q") || "";
+          input.focus();
+        });
+      });
+
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (waiting) return;
+        const text = input.value.trim();
+        if (!text) return;
+        waiting = true;
+        appendMessage("user", text, false);
+        history.push({ role: "user", content: text });
+        input.value = "";
+
+        const loadingText = "Working on that...";
+        appendMessage("assistant", loadingText, false);
+        const loadingEl = messagesEl.lastElementChild;
+        const answer = await getAssistantReply(text);
+        loadingEl.textContent = answer;
+        history.push({ role: "assistant", content: answer });
+
+        const feedback = history.filter(function (h) { return h.role === "assistant"; }).length % 2 === 0;
+        if (feedback) {
+          const fb = document.createElement("div");
+          fb.className = "ls-ai-feedback";
+          fb.innerHTML = '<span>Was this helpful?</span><button type="button" data-fb="up">Yes</button><button type="button" data-fb="down">No</button>';
+          fb.addEventListener("click", function (evt) {
+            const btn = evt.target.closest("button[data-fb]");
+            if (!btn) return;
+            fb.innerHTML = "<span>Thanks for the feedback.</span>";
+          });
+          messagesEl.appendChild(fb);
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+        waiting = false;
+      });
+
+      appendMessage("assistant", [
+        "Hi, I am your LearnSphere AI tutor.",
+        "- Ask me ML theory, coding, project, or interview questions.",
+        "- I can explain any curriculum topic at beginner, intermediate, or advanced level.",
+        "",
+        "Tell me what you want to learn next.",
+        "",
+        ENDING
+      ].join("\n"), false);
+    })();
+  </script>
+</body>
+</html>
